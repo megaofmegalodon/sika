@@ -14,18 +14,18 @@ interface ComponentOptions {
 }
 
 export class Component<TProps extends Record<string, unknown> = Record<string, unknown>> {
+    static create(tag?: ComponentTagType): Component<Record<string, never>>;
+    static create<T extends Record<string, unknown>>(tag: ComponentTagType, props: T): Component<T>;
+    static create<T extends Record<string, unknown>>(tag: ComponentTagType = "div", props?: T): Component<T> {
+        return new Component(tag, (props ?? {}) as T);
+    }
+
     private node: Element | DocumentFragment;
     private bindings: PropBindings<TProps, any>[] = [];
     private options: ComponentOptions = { sync: "automatic" };
 
     private constructor(tag: ComponentTagType, props: TProps) {
         this.node = tag === "fragment" ? document.createDocumentFragment() : document.createElement(tag);
-    }
-
-    static create(tag?: ComponentTagType): Component<Record<string, never>>;
-    static create<T extends Record<string, unknown>>(tag: ComponentTagType, props: T): Component<T>;
-    static create<T extends Record<string, unknown>>(tag: ComponentTagType = "div", props?: T): Component<T> {
-        return new Component(tag, (props ?? {}) as T);
     }
 
     setOptions(options: ComponentOptions, propertyCopy = false) {
@@ -42,6 +42,8 @@ export class Component<TProps extends Record<string, unknown> = Record<string, u
         return this;
     }
 
+    render() { }
+
     bindProp<
         TPropKey extends keyof TProps,
         TBinder extends Record<string, unknown>,
@@ -49,4 +51,8 @@ export class Component<TProps extends Record<string, unknown> = Record<string, u
     >(propKey: TPropKey, binder: TBinder, binderKey: TBinderKey) {
         return this;
     }
+
+    private syncBinding() { }
+
+    sync() { }
 }
