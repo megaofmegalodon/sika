@@ -1,0 +1,44 @@
+{
+    "name": "@megaofmegalodon/sika",
+    "version": "1.0.0",
+    "description": "Lightweight, deterministic, method-chained UI component library.",
+    "homepage": "https://github.com/megaofmegalodon/sika#readme",
+    "bugs": {
+        "url": "https://github.com/megaofmegalodon/sika/issues"
+    },
+    "repository": {
+        "type": "git",
+        "url": "git+https://github.com/megaofmegalodon/sika.git"
+    },
+    "keywords": [],
+    "publishConfig": {
+        "access": "public"
+    },
+    "scripts": {
+        "build": "tsup && tsc --emitDeclarationOnly --outDir dist"
+    },
+    "files": [
+        "dist"
+    ],
+    "license": "MIT",
+    "author": "megaofmegalodon",
+    "type": "module",
+    "main": "./dist/index.cjs",
+    "module": "./dist/index.js",
+    "types": "./dist/src/index.d.ts",
+    "exports": {
+        ".": {
+            "types": "./dist/src/index.d.ts",
+            "import": "./dist/index.js",
+            "require": "./dist/index.cjs"
+        }
+    },
+    "devDependencies": {
+        "tsup": "^8.5.1",
+        "typescript": "^7.0.2"
+    },
+    "allowScripts": {
+        "fsevents@2.3.3": true,
+        "esbuild@0.27.7": true
+    }
+}
