@@ -77,7 +77,7 @@ export class StateSynchronizer {
         window.requestAnimationFrame(() => this.syncAll());
     }
 
-    static addBinding(component: ComponentNode<any>, propKey: any, binder: any, binderKey: any) {
+    static _addBinding(component: ComponentNode<any>, propKey: any, binder: any, binderKey: any) {
         this.bindings.push({
             component: new WeakRef(component),
             propKey,

@@ -111,7 +111,7 @@ export class ComponentNode<TProps extends Record<string, unknown> = Record<strin
         TBinderKey extends keyof TBinder
     >(propKey: TPropKey, binder: TBinder, binderKey: TBinderKey) {
         if (this.options.sync === "automatic") {
-            StateSynchronizer.addBinding(this, propKey, binder, binderKey);
+            StateSynchronizer._addBinding(this, propKey, binder, binderKey);
         } else {
             this.bindings.push({ propKey, binder: new WeakRef(binder), binderKey, props: this.props });
         }
