@@ -51,12 +51,17 @@ npm install @megaofmegalodon/sika
 ---
 ## Execution Layers
 Sika organizes behavior into four layers so you know when DOM changes happen:
-- **Direct (Layer 1)**:
-- **Shader (Layer 2)**:
-- **Lazy (Layer 3)**:
-- **Tree Render (Layer 4)**:
+- **Direct (Layer 1)**: Immediately mutates the DOM/element layer of the component.
+- **Shader (Layer 2)**: Defines how current state is projected into the DOM when a render pass runs. Acts like a GPU shader between state and DOM mutations.
+- **Lazy (Layer 3)**: Stages prop or internal state changes that are flushed when a render pass runs.
+    - A render pass is executed by `node.sync()`, `StateSynchronizer`, or `node.render()`.
+- **Tree Render (Layer 4)**: Recursively renders children and runs the node's `node.onRender()` shader callback.
 
 ---
+## Memory
+Sika handles the clean up of components automatically:
+- `Automatic Cleanup (WeakRef)`: StateSynchronizer (`sync: "automatic"`) and manual bindings (`sync: "manual"`) hold WeakRefs to binders. When a component or binder is dropped by the GC, Sika automatically removes the binding from memory preventing stale objects and memory leaks.
 
+---
 ## License
 This project is licensed under MIT.
