@@ -16,24 +16,18 @@ export class ComponentNode<TProps extends Record<string, unknown> = Record<strin
     private _invalidBindings: number[] = [];
 
     private children: (ComponentNode | null)[] = [];
-    private markedRemoval = false;
     private renderCallback: NodeRenderCallback<TProps> | undefined;
     private lastRendered = 0;
+    private clearBeforeIndex = 0;
 
     constructor(private tag: ComponentTagType, private props: TProps) {
         this.node = tag === "fragment" ? document.createDocumentFragment() : document.createElement(tag);
         ComponentNode.nodeMap.set(this.node, this);
     }
 
+
     removeAllChildren() {
-        const children = this.children;
-        const childrenLength = children.length;
-
-        for (let i = 0; i < childrenLength; i++) {
-            const child = children[i];
-            if (child) child.markedRemoval = true;
-        }
-
+        this.clearBeforeIndex = this.children.length;
         return this;
     }
 
@@ -117,8 +111,7 @@ export class ComponentNode<TProps extends Record<string, unknown> = Record<strin
             const child = children[i];
             if (!child) continue;
 
-            if (child.markedRemoval) {
-                child.markedRemoval = false;
+            if (i < this.clearBeforeIndex) {
                 const domNode = child.getNode();
                 if (domNode.parentNode === this.node) this.node.removeChild(domNode);
                 continue;
@@ -128,10 +121,9 @@ export class ComponentNode<TProps extends Record<string, unknown> = Record<strin
             children[writeIndex++] = child;
         }
 
+        for (let i = writeIndex; i < childrenLength; i++) children[i] = null;
         children.length = writeIndex;
-        for (let i = writeIndex; i < childrenLength; i++) {
-            children[i] = null;
-        }
+        this.clearBeforeIndex = 0;
 
         if (this.renderCallback)
             this.renderCallback(this, this.props);
