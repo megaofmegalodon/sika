@@ -102,6 +102,23 @@ export class ComponentNode<TProps extends Record<string, unknown> = Record<strin
         return performance.now() - this.lastRendered;
     }
 
+    private removeFromDOM() {
+        if (this.tag === "fragment") {
+            const children = this.children;
+            const childrenLength = children.length;
+
+            for (let i = 0; i < childrenLength; i++) {
+                const child = children[i];
+                if (child) child.removeFromDOM();
+            }
+
+            return;
+        }
+
+        const parentNode = this.node.parentNode;
+        if (parentNode) parentNode.removeChild(this.node);
+    }
+
     render() {
         if (this.renderCallback)
             this.renderCallback(this, this.props);
@@ -116,7 +133,7 @@ export class ComponentNode<TProps extends Record<string, unknown> = Record<strin
             if (!child) continue;
 
             if (i < this._clearBeforeIndex) {
-                this.node.removeChild(child.getNode());
+                child.removeFromDOM();
                 continue;
             }
 
