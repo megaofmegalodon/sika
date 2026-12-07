@@ -28,6 +28,11 @@ export class StateSynchronizer {
         const bindings = this.bindings;
         const bindingsLength = bindings.length;
 
+        if (bindingsLength === 0) {
+            this.isRunning = false;
+            return;
+        }
+
         for (let i = 0; i < bindingsLength; i++) {
             const binding = bindings[i];
 
