@@ -88,6 +88,7 @@ export class ComponentNode<TProps extends Record<string, unknown> = Record<strin
 
         const children = this.children;
         const childrenLength = children.length;
+        this.lastRendered = performance.now();
 
         for (let i = 0; i < childrenLength; i++) {
             children[i].render();
