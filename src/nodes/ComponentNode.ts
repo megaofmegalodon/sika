@@ -114,7 +114,29 @@ export class ComponentNode<TProps extends Record<string, unknown> = Record<strin
         return this;
     }
 
-    private syncBinding() { }
+    sync() {
+        if (this.options.sync === "automatic")
+            throw new Error("");
 
-    sync() { }
+        const bindings = this.bindings;
+        const bindingsLength = bindings.length;
+        let stateChanged = false;
+
+        for (let i = 0; i < bindingsLength; i++) {
+            const binding = bindings[i];
+
+            const props = binding.props;
+            const propKey = binding.propKey;
+            const binder = binding.binder;
+            const binderKey = binding.binderKey;
+
+            if (binder[binderKey] !== props[propKey]) {
+                props[propKey] = binder[binderKey];
+                stateChanged = true;
+            }
+        }
+
+        if (stateChanged)
+            this.render();
+    }
 }
