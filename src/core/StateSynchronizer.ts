@@ -48,6 +48,17 @@ export class StateSynchronizer {
             }
         }
 
+        const internalIndexCacheLength = internalIndexCache.length;
+        for (let i = 0; i < internalIndexCacheLength; i++) {
+            const index = internalIndexCache[i];
+            const binding = this.bindings[index];
+
+            if (binding && binding.component) {
+                const derefComp = binding.component.deref();
+                if (derefComp && derefComp._timeSinceLastRender() >= 1) derefComp.render();
+            }
+        }
+
         const invalidBindingsLength = invalidBindings.length;
         for (let i = invalidBindingsLength - 1; i >= 0; i--) {
             const removeIndex = invalidBindings[i];
@@ -60,17 +71,6 @@ export class StateSynchronizer {
 
             const lastElement = this.bindings.pop()!;
             this.bindings[removeIndex] = lastElement;
-        }
-
-        const internalIndexCacheLength = internalIndexCache.length;
-        for (let i = 0; i < internalIndexCacheLength; i++) {
-            const index = internalIndexCache[i];
-            const binding = this.bindings[index];
-
-            if (binding && binding.component) {
-                const derefComp = binding.component.deref();
-                if (derefComp) derefComp.render();
-            }
         }
 
         window.requestAnimationFrame(() => this.syncAll());
