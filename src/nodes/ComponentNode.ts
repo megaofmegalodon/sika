@@ -1,13 +1,5 @@
 import { ComponentTagType } from "../core/Component.ts";
-
-interface PropBindings<
-    TPropKey extends Record<string, unknown>,
-    TBinder extends Record<string, unknown>
-> {
-    propKey: TPropKey,
-    binder: TBinder,
-    binderKey: keyof TBinder
-}
+import { PropBindings, StateSynchronizer } from "../core/StateSynchronizer.ts";
 
 interface ComponentNodeOptions {
     sync: "manual" | "automatic";
@@ -21,10 +13,15 @@ export class ComponentNode<TProps extends Record<string, unknown> = Record<strin
     private options: ComponentNodeOptions = { sync: "automatic" };
 
     private children: ComponentNode[] = [];
-    private renderCallback: NodeRenderCallback<TProps> | undefined;;
+    private renderCallback: NodeRenderCallback<TProps> | undefined;
+    private lastRendered = 0;
 
     constructor(private tag: ComponentTagType, private props: TProps) {
         this.node = tag === "fragment" ? document.createDocumentFragment() : document.createElement(tag);
+    }
+
+    _getProps() {
+        return this.props;
     }
 
     setClass(className: string) {
@@ -84,6 +81,9 @@ export class ComponentNode<TProps extends Record<string, unknown> = Record<strin
     }
 
     render() {
+        if (performance.now() - this.lastRendered < 1)
+            return;
+
         const children = this.children;
         const childrenLength = children.length;
 
@@ -105,6 +105,12 @@ export class ComponentNode<TProps extends Record<string, unknown> = Record<strin
         TBinder extends Record<string, unknown>,
         TBinderKey extends keyof TBinder
     >(propKey: TPropKey, binder: TBinder, binderKey: TBinderKey) {
+        if (this.options.sync === "automatic") {
+            StateSynchronizer.addBinding(this, propKey, binder, binderKey);
+        } else {
+            this.bindings.push({ propKey, binder, binderKey, props: this.props });
+        }
+
         return this;
     }
 
