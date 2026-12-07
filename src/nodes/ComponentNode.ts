@@ -12,6 +12,7 @@ export class ComponentNode<TProps extends Record<string, unknown> = Record<strin
     private bindings: PropBindings<TProps, any>[] = [];
     private options: ComponentNodeOptions = { sync: "automatic" };
 
+    private static nodeMap = new WeakMap<Element | DocumentFragment, ComponentNode<any>>();
     private _invalidBindings: number[] = [];
 
     private children: ComponentNode[] = [];
@@ -20,6 +21,7 @@ export class ComponentNode<TProps extends Record<string, unknown> = Record<strin
 
     constructor(private tag: ComponentTagType, private props: TProps) {
         this.node = tag === "fragment" ? document.createDocumentFragment() : document.createElement(tag);
+        ComponentNode.nodeMap.set(this.node, this);
     }
 
     _getProps() {
@@ -111,7 +113,7 @@ export class ComponentNode<TProps extends Record<string, unknown> = Record<strin
         if (this.options.sync === "automatic") {
             StateSynchronizer.addBinding(this, propKey, binder, binderKey);
         } else {
-            this.bindings.push({ propKey, binder: new WeakRef(binder), binderKey, props: new WeakRef(this.props) });
+            this.bindings.push({ propKey, binder: new WeakRef(binder), binderKey, props: this.props });
         }
 
         return this;
@@ -130,17 +132,16 @@ export class ComponentNode<TProps extends Record<string, unknown> = Record<strin
 
         for (let i = 0; i < bindingsLength; i++) {
             const binding = bindings[i];
-
             const binder = binding.binder.deref();
-            const props = binding.props.deref();
 
-            if (props === undefined || binder === undefined) {
+            if (binder === undefined) {
                 invalidBindings.push(i);
                 continue;
             }
 
             const propKey = binding.propKey;
             const binderKey = binding.binderKey;
+            const props = binding.props;
 
             if (binder[binderKey] !== props[propKey]) {
                 props[propKey] = binder[binderKey];

@@ -4,7 +4,7 @@ export interface PropBindings<
     TPropKey extends Record<string, unknown>,
     TBinder extends Record<string, unknown>
 > {
-    props: WeakRef<TPropKey>,
+    props: TPropKey,
     propKey: keyof TPropKey,
     binder: WeakRef<TBinder>,
     binderKey: keyof TBinder,
@@ -32,15 +32,17 @@ export class StateSynchronizer {
             const binding = bindings[i];
 
             const binder = binding.binder.deref();
-            const props = binding.props.deref();
+            const hasDereferencedComp = binding.component && !binding.component.deref();
 
-            if (props === undefined || binder === undefined) {
+            if (hasDereferencedComp || binder === undefined) {
                 invalidBindings.push(i);
+                console.log("removed", i, binder, hasDereferencedComp);
                 continue;
             }
 
             const propKey = binding.propKey;
             const binderKey = binding.binderKey;
+            const props = binding.props;
 
             if (binder[binderKey] !== props[propKey]) {
                 props[propKey] = binder[binderKey];
@@ -82,7 +84,7 @@ export class StateSynchronizer {
             propKey,
             binder: new WeakRef(binder),
             binderKey,
-            props: new WeakRef(component._getProps())
+            props: component._getProps()
         });
 
         if (!this.isRunning) {
