@@ -6,28 +6,28 @@ interface ComponentNodeOptions {
 }
 
 type NodeRenderCallback<T extends Record<string, unknown>> = (self: ComponentNode<T>, props: T) => void;
+type ComponentDOMNode = Element | DocumentFragment;
 
 export class ComponentNode<TProps extends Record<string, unknown> = Record<string, unknown>> {
-    private node: Element | DocumentFragment;
+    private node: ComponentDOMNode;
     private bindings: PropBindings<TProps, any>[] = [];
     private options: ComponentNodeOptions = { sync: "automatic" };
 
-    private static nodeMap = new WeakMap<Element | DocumentFragment, ComponentNode<any>>();
+    private static nodeMap = new WeakMap<ComponentDOMNode, ComponentNode<any>>();
     private _invalidBindings: number[] = [];
 
     private children: (ComponentNode | null)[] = [];
     private renderCallback: NodeRenderCallback<TProps> | undefined;
     private lastRendered = 0;
-    private clearBeforeIndex = 0;
+    _clearBeforeIndex = 0;
 
     constructor(private tag: ComponentTagType, private props: TProps) {
         this.node = tag === "fragment" ? document.createDocumentFragment() : document.createElement(tag);
         ComponentNode.nodeMap.set(this.node, this);
     }
 
-
     removeAllChildren() {
-        this.clearBeforeIndex = this.children.length;
+        this._clearBeforeIndex = this.children.length;
         return this;
     }
 
@@ -103,17 +103,20 @@ export class ComponentNode<TProps extends Record<string, unknown> = Record<strin
     }
 
     render() {
+        if (this.renderCallback)
+            this.renderCallback(this, this.props);
+
         const children = this.children;
         const childrenLength = children.length;
+        this.lastRendered = performance.now();
         let writeIndex = 0;
 
         for (let i = 0; i < childrenLength; i++) {
             const child = children[i];
             if (!child) continue;
 
-            if (i < this.clearBeforeIndex) {
-                const domNode = child.getNode();
-                if (domNode.parentNode === this.node) this.node.removeChild(domNode);
+            if (i < this._clearBeforeIndex) {
+                this.node.removeChild(child.getNode());
                 continue;
             }
 
@@ -123,10 +126,7 @@ export class ComponentNode<TProps extends Record<string, unknown> = Record<strin
 
         for (let i = writeIndex; i < childrenLength; i++) children[i] = null;
         children.length = writeIndex;
-        this.clearBeforeIndex = 0;
-
-        if (this.renderCallback)
-            this.renderCallback(this, this.props);
+        this._clearBeforeIndex = 0;
     }
 
     onRender(cb: NodeRenderCallback<TProps>) {
@@ -157,7 +157,7 @@ export class ComponentNode<TProps extends Record<string, unknown> = Record<strin
         const invalidBindings = this._invalidBindings;
         invalidBindings.length = 0;
 
-        let stateChanged = false;
+        let stateChanged = this._clearBeforeIndex > 0;
 
         for (let i = 0; i < bindingsLength; i++) {
             const binding = bindings[i];
