@@ -36,7 +36,6 @@ export class StateSynchronizer {
 
             if (hasDereferencedComp || binder === undefined) {
                 invalidBindings.push(i);
-                console.log("removed", i, binder, hasDereferencedComp);
                 continue;
             }
 
