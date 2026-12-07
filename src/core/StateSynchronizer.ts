@@ -4,11 +4,11 @@ export interface PropBindings<
     TPropKey extends Record<string, unknown>,
     TBinder extends Record<string, unknown>
 > {
-    props: TPropKey,
+    props: WeakRef<TPropKey>,
     propKey: keyof TPropKey,
-    binder: TBinder,
+    binder: WeakRef<TBinder>,
     binderKey: keyof TBinder,
-    component?: ComponentNode<any>
+    component?: WeakRef<ComponentNode<any>>
 }
 
 export class StateSynchronizer {
@@ -16,10 +16,14 @@ export class StateSynchronizer {
 
     private static bindings: PropBindings<any, any>[] = [];
     private static internalIndexCache: number[] = [];
+    private static invalidBindings: number[] = [];
 
     private static syncAll() {
         const internalIndexCache = this.internalIndexCache;
         internalIndexCache.length = 0;
+
+        const invalidBindings = this.invalidBindings;
+        invalidBindings.length = 0;
 
         const bindings = this.bindings;
         const bindingsLength = bindings.length;
@@ -27,9 +31,15 @@ export class StateSynchronizer {
         for (let i = 0; i < bindingsLength; i++) {
             const binding = bindings[i];
 
-            const props = binding.props;
+            const binder = binding.binder.deref();
+            const props = binding.props.deref();
+
+            if (props === undefined || binder === undefined) {
+                invalidBindings.push(i);
+                continue;
+            }
+
             const propKey = binding.propKey;
-            const binder = binding.binder;
             const binderKey = binding.binderKey;
 
             if (binder[binderKey] !== props[propKey]) {
@@ -38,20 +48,42 @@ export class StateSynchronizer {
             }
         }
 
+        const invalidBindingsLength = invalidBindings.length;
+        for (let i = invalidBindingsLength - 1; i >= 0; i--) {
+            const removeIndex = invalidBindings[i];
+            const lastIndex = this.bindings.length - 1;
+
+            if (removeIndex === lastIndex) {
+                this.bindings.pop();
+                continue;
+            }
+
+            const lastElement = this.bindings.pop()!;
+            this.bindings[removeIndex] = lastElement;
+        }
+
         const internalIndexCacheLength = internalIndexCache.length;
         for (let i = 0; i < internalIndexCacheLength; i++) {
             const index = internalIndexCache[i];
             const binding = this.bindings[index];
 
-            if (binding && binding.component)
-                binding.component.render();
+            if (binding && binding.component) {
+                const derefComp = binding.component.deref();
+                if (derefComp) derefComp.render();
+            }
         }
 
         window.requestAnimationFrame(() => this.syncAll());
     }
 
     static addBinding(component: ComponentNode<any>, propKey: any, binder: any, binderKey: any) {
-        this.bindings.push({ component, propKey, binder, binderKey, props: component._getProps() });
+        this.bindings.push({
+            component: new WeakRef(component),
+            propKey,
+            binder: new WeakRef(binder),
+            binderKey,
+            props: new WeakRef(component._getProps())
+        });
 
         if (!this.isRunning) {
             this.isRunning = true;

@@ -12,6 +12,8 @@ export class ComponentNode<TProps extends Record<string, unknown> = Record<strin
     private bindings: PropBindings<TProps, any>[] = [];
     private options: ComponentNodeOptions = { sync: "automatic" };
 
+    private _invalidBindings: number[] = [];
+
     private children: ComponentNode[] = [];
     private renderCallback: NodeRenderCallback<TProps> | undefined;
     private lastRendered = 0;
@@ -108,7 +110,7 @@ export class ComponentNode<TProps extends Record<string, unknown> = Record<strin
         if (this.options.sync === "automatic") {
             StateSynchronizer.addBinding(this, propKey, binder, binderKey);
         } else {
-            this.bindings.push({ propKey, binder, binderKey, props: this.props });
+            this.bindings.push({ propKey, binder: new WeakRef(binder), binderKey, props: new WeakRef(this.props) });
         }
 
         return this;
@@ -120,20 +122,43 @@ export class ComponentNode<TProps extends Record<string, unknown> = Record<strin
 
         const bindings = this.bindings;
         const bindingsLength = bindings.length;
+        const invalidBindings = this._invalidBindings;
+        invalidBindings.length = 0;
+
         let stateChanged = false;
 
         for (let i = 0; i < bindingsLength; i++) {
             const binding = bindings[i];
 
-            const props = binding.props;
+            const binder = binding.binder.deref();
+            const props = binding.props.deref();
+
+            if (props === undefined || binder === undefined) {
+                invalidBindings.push(i);
+                continue;
+            }
+
             const propKey = binding.propKey;
-            const binder = binding.binder;
             const binderKey = binding.binderKey;
 
             if (binder[binderKey] !== props[propKey]) {
                 props[propKey] = binder[binderKey];
                 stateChanged = true;
             }
+        }
+
+        const invalidBindingsLength = invalidBindings.length;
+        for (let i = invalidBindingsLength - 1; i >= 0; i--) {
+            const removeIndex = invalidBindings[i];
+            const lastIndex = this.bindings.length - 1;
+
+            if (removeIndex === lastIndex) {
+                this.bindings.pop();
+                continue;
+            }
+
+            const lastElement = this.bindings.pop()!;
+            this.bindings[removeIndex] = lastElement;
         }
 
         if (stateChanged)
