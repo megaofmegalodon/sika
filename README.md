@@ -42,7 +42,7 @@ npm install @megaofmegalodon/sika
 | `ComponentNode.onEvent(type, listener, options?)` | Attaches an event listener to the underlying DOM node. | Direct (Layer 1) |
 | `ComponentNode.removeEvent(type, listener, options?)` | Removes a previously attached event listener from the underlying DOM node. | Direct (Layer 1) |
 | `ComponentNode.setTextContent(text)` | Sets `textContent` on the underlying DOM node. | Direct (Layer 1) |
-| `ComponentNode.setOptions(options, propertyCopy?)` | Updates component options. | Direct (Layer 1) |
+| `ComponentNode.setOptions(options, propertyCopy?)` | Updates component options (`{ sync: "automatic" | "manual" }`). | Direct (Layer 1) |
 | `ComponentNode.onRender(cb)` | Registers the shader callback `(self, props) => void` that projects state onto DOM. | Shader (Layer 2) |
 | `ComponentNode.bindProp(propKey, binder, binderKey)` | Binds a component prop to a property on a source state object. | Lazy (Layer 3) |
 | `ComponentNode.sync()` | Pulls updated bounded values, prunes dead-bindings, and executes a render pass if state changed. | Tree Render (Layer 4) |
