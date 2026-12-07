@@ -61,6 +61,16 @@ export class ComponentNode<TProps extends Record<string, unknown> = Record<strin
         return this;
     }
 
+    onEvent(type: keyof HTMLElementEventMap, listener: EventListenerOrEventListenerObject, options?: boolean | AddEventListenerOptions) {
+        this.node.addEventListener(type, listener, options);
+        return this;
+    }
+
+    removeEvent(type: keyof HTMLElementEventMap, listener: EventListenerOrEventListenerObject, options?: boolean | AddEventListenerOptions) {
+        this.node.removeEventListener(type, listener, options);
+        return this;
+    }
+
     getNode(): Readonly<Element | DocumentFragment> {
         return this.node;
     }
