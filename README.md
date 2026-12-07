@@ -35,18 +35,18 @@ npm install @megaofmegalodon/sika
 ### Component Node
 | Method | Description | Layer |
 | :--- | :--- | :--- |
-| `ComponentNode.setClass(className)` | | Direct (Layer 1) |
-| `ComponentNode.addClass(...classNames)` | | Direct (Layer 1) |
-| `ComponentNode.removeClass(...classNames)` | | Direct (Layer 1) |
-| `ComponentNode.removeAllChildren(childNode)` | | Lazy (Layer 3) |
-| `ComponentNode.onEvent(type, listener, options?)` | | Direct (Layer 1) |
-| `ComponentNode.removeEvent(type, listener, options?)` | | Direct (Layer 1) |
-| `ComponentNode.setTextContent(text)` | | Direct (Layer 1) |
-| `ComponentNode.setOptions(options, propertyCopy?)` | | Direct (Layer 1) |
-| `ComponentNode.onRender(cb)` | | Shader (Layer 2) |
-| `ComponentNode.bindProp(propKey, binder, binderKey)` | | Lazy (Layer 3) |
-| `ComponentNode.sync()` | | Tree Render (Layer 4) |
-| `ComponentNode.render()` | | Tree Render (Layer 4) |
+| `ComponentNode.setClass(className)` | Replaces the element's `className` string. | Direct (Layer 1) |
+| `ComponentNode.addClass(...classNames)` | Adds one or more CSS classes. | Direct (Layer 1) |
+| `ComponentNode.removeClass(...classNames)` | Removes one or more CSS classes. | Direct (Layer 1) |
+| `ComponentNode.removeAllChildren()` | Marks existing children for removal so they detach on next render pass. | Lazy (Layer 3) |
+| `ComponentNode.onEvent(type, listener, options?)` | Attaches an event listener to the underlying DOM node. | Direct (Layer 1) |
+| `ComponentNode.removeEvent(type, listener, options?)` | Removes a previously attached event listener from the underlying DOM node. | Direct (Layer 1) |
+| `ComponentNode.setTextContent(text)` | Sets `textContent` on the underlying DOM node. | Direct (Layer 1) |
+| `ComponentNode.setOptions(options, propertyCopy?)` | Updates component options. | Direct (Layer 1) |
+| `ComponentNode.onRender(cb)` | Registers the shader callback `(self, props) => void` that projects state onto DOM. | Shader (Layer 2) |
+| `ComponentNode.bindProp(propKey, binder, binderKey)` | Binds a component prop to a property on a source state object. | Lazy (Layer 3) |
+| `ComponentNode.sync()` | Pulls updated bounded values, prunes dead-bindings, and executes a render pass if state changed. | Tree Render (Layer 4) |
+| `ComponentNode.render()` | Runs the node's shader callback, executes child removals, and renders children recursively. | Tree Render (Layer 4) |
 
 ---
 ## Execution Layers
