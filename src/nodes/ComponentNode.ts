@@ -15,7 +15,8 @@ export class ComponentNode<TProps extends Record<string, unknown> = Record<strin
     private static nodeMap = new WeakMap<Element | DocumentFragment, ComponentNode<any>>();
     private _invalidBindings: number[] = [];
 
-    private children: ComponentNode[] = [];
+    private children: (ComponentNode | null)[] = [];
+    private markedRemoval = false;
     private renderCallback: NodeRenderCallback<TProps> | undefined;
     private lastRendered = 0;
 
@@ -24,32 +25,41 @@ export class ComponentNode<TProps extends Record<string, unknown> = Record<strin
         ComponentNode.nodeMap.set(this.node, this);
     }
 
+    removeAllChildren() {
+        const children = this.children;
+        const childrenLength = children.length;
+
+        for (let i = 0; i < childrenLength; i++) {
+            const child = children[i];
+            if (child) child.markedRemoval = true;
+        }
+
+        return this;
+    }
+
     _getProps() {
         return this.props;
     }
 
     setClass(className: string) {
-        if (this.tag === "fragment") {
+        if (this.tag === "fragment")
             throw new Error("");
-        }
 
         (this.node as Element).className = className;
         return this;
     }
 
     addClass(...classNames: string[]) {
-        if (this.tag === "fragment") {
+        if (this.tag === "fragment")
             throw new Error("");
-        }
 
         (this.node as Element).classList.add(...classNames);
         return this;
     }
 
     removeClass(...classNames: string[]) {
-        if (this.tag === "fragment") {
+        if (this.tag === "fragment")
             throw new Error("");
-        }
 
         (this.node as Element).classList.remove(...classNames);
         return this;
@@ -101,9 +111,26 @@ export class ComponentNode<TProps extends Record<string, unknown> = Record<strin
     render() {
         const children = this.children;
         const childrenLength = children.length;
+        let writeIndex = 0;
 
         for (let i = 0; i < childrenLength; i++) {
-            children[i].render();
+            const child = children[i];
+            if (!child) continue;
+
+            if (child.markedRemoval) {
+                child.markedRemoval = false;
+                const domNode = child.getNode();
+                if (domNode.parentNode === this.node) this.node.removeChild(domNode);
+                continue;
+            }
+
+            child.render();
+            children[writeIndex++] = child;
+        }
+
+        children.length = writeIndex;
+        for (let i = writeIndex; i < childrenLength; i++) {
+            children[i] = null;
         }
 
         if (this.renderCallback)
