@@ -10,7 +10,7 @@ type ComponentDOMNode = Element | DocumentFragment;
 
 export class ComponentNode<TProps extends Record<string, unknown> = Record<string, unknown>> {
     private node: ComponentDOMNode;
-    private bindings: PropBindings<TProps, any>[] = [];
+    private keyBindings: PropBindings<TProps, any>[] = [];
     private options: ComponentNodeOptions = { sync: "automatic" };
 
     private static nodeMap = new WeakMap<ComponentDOMNode, ComponentNode<any>>();
@@ -151,7 +151,7 @@ export class ComponentNode<TProps extends Record<string, unknown> = Record<strin
         return this;
     }
 
-    bindProp<
+    keyBind<
         TPropKey extends keyof TProps,
         TBinder extends Record<string, unknown>,
         TBinderKey extends keyof TBinder
@@ -159,7 +159,7 @@ export class ComponentNode<TProps extends Record<string, unknown> = Record<strin
         if (this.options.sync === "automatic") {
             StateSynchronizer._addBinding(this, propKey, binder, binderKey);
         } else {
-            this.bindings.push({ propKey, binder: new WeakRef(binder), binderKey, props: this.props });
+            this.keyBindings.push({ propKey, binder: new WeakRef(binder), binderKey, props: this.props });
         }
 
         return this;
@@ -169,15 +169,15 @@ export class ComponentNode<TProps extends Record<string, unknown> = Record<strin
         if (this.options.sync === "automatic")
             throw new Error("");
 
-        const bindings = this.bindings;
-        const bindingsLength = bindings.length;
+        const keyBindings = this.keyBindings;
+        const keyBindingsLength = keyBindings.length;
         const invalidBindings = this._invalidBindings;
         invalidBindings.length = 0;
 
         let stateChanged = this._clearBeforeIndex > 0;
 
-        for (let i = 0; i < bindingsLength; i++) {
-            const binding = bindings[i];
+        for (let i = 0; i < keyBindingsLength; i++) {
+            const binding = keyBindings[i];
             const binder = binding.binder.deref();
 
             if (binder === undefined) {
@@ -198,15 +198,15 @@ export class ComponentNode<TProps extends Record<string, unknown> = Record<strin
         const invalidBindingsLength = invalidBindings.length;
         for (let i = invalidBindingsLength - 1; i >= 0; i--) {
             const removeIndex = invalidBindings[i];
-            const lastIndex = this.bindings.length - 1;
+            const lastIndex = this.keyBindings.length - 1;
 
             if (removeIndex === lastIndex) {
-                this.bindings.pop();
+                this.keyBindings.pop();
                 continue;
             }
 
-            const lastElement = this.bindings.pop()!;
-            this.bindings[removeIndex] = lastElement;
+            const lastElement = this.keyBindings.pop()!;
+            this.keyBindings[removeIndex] = lastElement;
         }
 
         if (stateChanged)

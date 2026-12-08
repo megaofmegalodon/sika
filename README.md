@@ -44,7 +44,7 @@ npm install @megaofmegalodon/sika
 | `ComponentNode.setTextContent(text)` | Sets `textContent` on the underlying DOM node. | Direct (Layer 1) |
 | `ComponentNode.setOptions(options, propertyCopy?)` | Updates component options (`{ sync: "automatic" \| "manual" }`). | Direct (Layer 1) |
 | `ComponentNode.onRender(cb)` | Registers the shader callback `(self, props) => void` that projects state onto DOM. | Shader (Layer 2) |
-| `ComponentNode.bindProp(propKey, binder, binderKey)` | Binds a component prop to a property on a source state object. | Lazy (Layer 3) |
+| `ComponentNode.keyBind(propKey, binder, binderKey)` | Binds a component prop to a property on a source state object. | Lazy (Layer 3) |
 | `ComponentNode.sync()` | Pulls updated bounded values, prunes dead-bindings, and executes a render pass if state changed. | Tree Render (Layer 4) |
 | `ComponentNode.render()` | Runs the node's shader callback, executes child removals, and renders children recursively. | Tree Render (Layer 4) |
 | `ComponentNode.clone()` | Creates a new instance of `ComponentNode` that is a deep copy of the component, including its initial props, bindings, and child nodes. | Direct (Layer 1) |
