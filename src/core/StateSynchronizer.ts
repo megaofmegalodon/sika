@@ -14,7 +14,7 @@ export interface PropBindings<
 export class StateSynchronizer {
     private static isRunning = false;
 
-    private static bindings: PropBindings<any, any>[] = [];
+    private static keyBindings: PropBindings<any, any>[] = [];
     private static internalIndexCache: number[] = [];
     private static invalidBindings: number[] = [];
 
@@ -25,28 +25,28 @@ export class StateSynchronizer {
         const invalidBindings = this.invalidBindings;
         invalidBindings.length = 0;
 
-        const bindings = this.bindings;
-        const bindingsLength = bindings.length;
+        const keyBindings = this.keyBindings;
+        const keyBindingsLength = keyBindings.length;
 
-        if (bindingsLength === 0) {
+        if (keyBindingsLength === 0) {
             this.isRunning = false;
             return;
         }
 
-        for (let i = 0; i < bindingsLength; i++) {
-            const binding = bindings[i];
+        for (let i = 0; i < keyBindingsLength; i++) {
+            const keyBinding = keyBindings[i];
 
-            const binder = binding.binder.deref();
-            const hasDereferencedComp = binding.component && !binding.component.deref();
+            const binder = keyBinding.binder.deref();
+            const hasDereferencedComp = keyBinding.component && !keyBinding.component.deref();
 
             if (hasDereferencedComp || binder === undefined) {
                 invalidBindings.push(i);
                 continue;
             }
 
-            const propKey = binding.propKey;
-            const binderKey = binding.binderKey;
-            const props = binding.props;
+            const propKey = keyBinding.propKey;
+            const binderKey = keyBinding.binderKey;
+            const props = keyBinding.props;
 
             if (binder[binderKey] !== props[propKey]) {
                 props[propKey] = binder[binderKey];
@@ -57,7 +57,7 @@ export class StateSynchronizer {
         const internalIndexCacheLength = internalIndexCache.length;
         for (let i = 0; i < internalIndexCacheLength; i++) {
             const index = internalIndexCache[i];
-            const binding = this.bindings[index];
+            const binding = this.keyBindings[index];
 
             if (binding && binding.component) {
                 const derefComp = binding.component.deref();
@@ -68,22 +68,22 @@ export class StateSynchronizer {
         const invalidBindingsLength = invalidBindings.length;
         for (let i = invalidBindingsLength - 1; i >= 0; i--) {
             const removeIndex = invalidBindings[i];
-            const lastIndex = this.bindings.length - 1;
+            const lastIndex = this.keyBindings.length - 1;
 
             if (removeIndex === lastIndex) {
-                this.bindings.pop();
+                this.keyBindings.pop();
                 continue;
             }
 
-            const lastElement = this.bindings.pop()!;
-            this.bindings[removeIndex] = lastElement;
+            const lastElement = this.keyBindings.pop()!;
+            this.keyBindings[removeIndex] = lastElement;
         }
 
         window.requestAnimationFrame(() => this.syncAll());
     }
 
     static _addBinding(component: ComponentNode<any>, propKey: any, binder: any, binderKey: any) {
-        this.bindings.push({
+        this.keyBindings.push({
             component: new WeakRef(component),
             propKey,
             binder: new WeakRef(binder),
