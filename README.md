@@ -36,7 +36,7 @@ const text = Component.create("div") // Create a "text" component
     .refBind(listRef) // Bind the component to listen to "listRef" changes
     .onRender((self) => {
         self.removeAllChildren(); // Schedule current children to be removed
-        self.setTextContent(`items: ${listRef.current.join(" ")}`); // Set textContext to new text
+        self.setTextContent(`items: ${listRef.current.join(" ")}`); // Set textContent to new text
     });
 
 Component.load(text); // append text into body
@@ -49,7 +49,7 @@ Component.load(text.clone()); // append a new text into body
 ### Component
 | Method | Description | Layer | 
 | :--- | :--- | :--- |
-| `Component.create(tag?, initialState?)` | Creates a new typed `Component` wrapping a HTML element (defaults to `"div"`). | Direct Execution (Layer 1) |
+| `Component.create(tag?, initialState?)` | Creates a new typed `Component` wrapping an HTML element (defaults to `"div"`). | Direct Execution (Layer 1) |
 | `Component.load(rootNode)` | Appends `rootNode` onto the document body and calls `rootNode.render()` automatically. | Direct Execution (Layer 1) + Tree Render (Layer 4) |
 
 ### Component Node
