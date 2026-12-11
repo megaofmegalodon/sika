@@ -168,6 +168,7 @@ export class ComponentNode<TProps extends Record<string, unknown> = Record<strin
 
     refBind<T>(ref: Reference<T>) {
         ref.listen(() => this.render());
+        return this;
     }
 
     sync() {
