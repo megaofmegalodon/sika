@@ -35,7 +35,6 @@ setInterval(() => {
 const text = Component.create("div") // Create a "text" component
     .refBind(listRef) // Bind the component to listen to "listRef" changes
     .onRender((self) => {
-        self.removeAllChildren(); // Schedule current children to be removed
         self.setTextContent(`items: ${listRef.current.join(" ")}`); // Set textContent to new text
     });
 
