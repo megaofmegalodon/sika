@@ -22,6 +22,7 @@ export class ComponentNode<TProps extends Record<string, unknown> = Record<strin
     private renderCallback: NodeRenderCallback<TProps> | undefined;
     private lastRendered = 0;
     private refBindings: WeakRef<Reference<any>>[] = [];
+    private listeners: Record<string, Set<EventListenerOrEventListenerObject>> = {};
     _clearBeforeIndex = 0;
 
     constructor(private tag: ComponentTagType, private props: TProps) {
@@ -69,13 +70,19 @@ export class ComponentNode<TProps extends Record<string, unknown> = Record<strin
         return this;
     }
 
-    onEvent(type: keyof HTMLElementEventMap, listener: EventListenerOrEventListenerObject, options?: boolean | AddEventListenerOptions) {
-        this.node.addEventListener(type, listener, options);
+    onEvent(type: keyof HTMLElementEventMap, listener: EventListenerOrEventListenerObject) {
+        if (!this.listeners[type]) this.listeners[type] = new Set();
+        this.listeners[type].add(listener);
+
+        this.node.addEventListener(type, listener);
         return this;
     }
 
-    removeEvent(type: keyof HTMLElementEventMap, listener: EventListenerOrEventListenerObject, options?: boolean | AddEventListenerOptions) {
-        this.node.removeEventListener(type, listener, options);
+    removeEvent(type: keyof HTMLElementEventMap, listener: EventListenerOrEventListenerObject) {
+        if (this.listeners[type])
+            this.listeners[type].delete(listener);
+
+        this.node.removeEventListener(type, listener);
         return this;
     }
 
@@ -178,6 +185,7 @@ export class ComponentNode<TProps extends Record<string, unknown> = Record<strin
     clone() {
         const newComponent = new ComponentNode<TProps>(this.tag, structuredClone(this.initialProps));
         newComponent.setOptions(this.options, true);
+        newComponent.renderCallback = this.renderCallback;
 
         const refBindings = this.refBindings;
         const refBindingsLength = refBindings.length;
@@ -208,6 +216,15 @@ export class ComponentNode<TProps extends Record<string, unknown> = Record<strin
             if (!binder) continue;
 
             StateSynchronizer._addBinding(newComponent, keyBinding.propKey, binder, keyBinding.binderKey);
+        }
+
+        const allListeners = this.listeners;
+        for (const type in allListeners) {
+            const listeners = allListeners[type];
+
+            for (const listener of listeners) {
+                newComponent.onEvent(type as keyof HTMLElementEventMap, listener);
+            }
         }
 
         const children = this.children;
