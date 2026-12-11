@@ -213,7 +213,10 @@ export class ComponentNode<TProps extends Record<string, unknown> = Record<strin
         for (let i = 0; i < automaticKeyBindingsLength; i++) {
             const keyBinding = automaticKeyBindings[i];
             const binder = keyBinding.binder.deref();
-            if (!binder) continue;
+            const component = keyBinding.component?.deref();
+
+            if (!binder || !component) continue;
+            if (component !== this) continue;
 
             StateSynchronizer._addBinding(newComponent, keyBinding.propKey, binder, keyBinding.binderKey);
         }
