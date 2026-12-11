@@ -14,7 +14,7 @@ export interface PropBindings<
 export class StateSynchronizer {
     private static isRunning = false;
 
-    private static keyBindings: PropBindings<any, any>[] = [];
+    static _keyBindings: PropBindings<any, any>[] = [];
     private static internalIndexCache: number[] = [];
     private static invalidBindings: number[] = [];
 
@@ -25,7 +25,7 @@ export class StateSynchronizer {
         const invalidBindings = this.invalidBindings;
         invalidBindings.length = 0;
 
-        const keyBindings = this.keyBindings;
+        const keyBindings = this._keyBindings;
         const keyBindingsLength = keyBindings.length;
 
         if (keyBindingsLength === 0) {
@@ -57,7 +57,7 @@ export class StateSynchronizer {
         const internalIndexCacheLength = internalIndexCache.length;
         for (let i = 0; i < internalIndexCacheLength; i++) {
             const index = internalIndexCache[i];
-            const binding = this.keyBindings[index];
+            const binding = this._keyBindings[index];
 
             if (binding && binding.component) {
                 const derefComp = binding.component.deref();
@@ -68,22 +68,22 @@ export class StateSynchronizer {
         const invalidBindingsLength = invalidBindings.length;
         for (let i = invalidBindingsLength - 1; i >= 0; i--) {
             const removeIndex = invalidBindings[i];
-            const lastIndex = this.keyBindings.length - 1;
+            const lastIndex = this._keyBindings.length - 1;
 
             if (removeIndex === lastIndex) {
-                this.keyBindings.pop();
+                this._keyBindings.pop();
                 continue;
             }
 
-            const lastElement = this.keyBindings.pop()!;
-            this.keyBindings[removeIndex] = lastElement;
+            const lastElement = this._keyBindings.pop()!;
+            this._keyBindings[removeIndex] = lastElement;
         }
 
         window.requestAnimationFrame(() => this.syncAll());
     }
 
     static _addBinding(component: ComponentNode<any>, propKey: any, binder: any, binderKey: any) {
-        this.keyBindings.push({
+        this._keyBindings.push({
             component: new WeakRef(component),
             propKey,
             binder: new WeakRef(binder),

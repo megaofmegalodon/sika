@@ -16,13 +16,16 @@ export class ComponentNode<TProps extends Record<string, unknown> = Record<strin
 
     private static nodeMap = new WeakMap<ComponentDOMNode, ComponentNode<any>>();
     private _invalidBindings: number[] = [];
+    private initialProps: TProps;
 
     private children: (ComponentNode | null)[] = [];
     private renderCallback: NodeRenderCallback<TProps> | undefined;
     private lastRendered = 0;
+    private refBindings: WeakRef<Reference<any>>[] = [];
     _clearBeforeIndex = 0;
 
     constructor(private tag: ComponentTagType, private props: TProps) {
+        this.initialProps = structuredClone(props);
         this.node = tag === "fragment" ? document.createDocumentFragment() : document.createElement(tag);
         ComponentNode.nodeMap.set(this.node, this);
     }
@@ -167,8 +170,55 @@ export class ComponentNode<TProps extends Record<string, unknown> = Record<strin
     }
 
     refBind<T>(ref: Reference<T>) {
+        this.refBindings.push(new WeakRef(ref));
         ref.listen(() => this.render());
         return this;
+    }
+
+    clone() {
+        const newComponent = new ComponentNode<TProps>(this.tag, structuredClone(this.initialProps));
+        newComponent.setOptions(this.options, true);
+
+        const refBindings = this.refBindings;
+        const refBindingsLength = refBindings.length;
+
+        for (let i = 0; i < refBindingsLength; i++) {
+            const refBinding = refBindings[i].deref();
+            if (!refBinding) continue;
+            newComponent.refBind(refBinding);
+        }
+
+        const keyBindings = this.keyBindings;
+        const keyBindingsLength = keyBindings.length;
+
+        for (let i = 0; i < keyBindingsLength; i++) {
+            const keyBinding = keyBindings[i];
+            const binder = keyBinding.binder.deref();
+            if (!binder) continue;
+
+            newComponent.keyBind(keyBinding.propKey, binder, keyBinding.binderKey);
+        }
+
+        const automaticKeyBindings = StateSynchronizer._keyBindings;
+        const automaticKeyBindingsLength = automaticKeyBindings.length;
+
+        for (let i = 0; i < automaticKeyBindingsLength; i++) {
+            const keyBinding = automaticKeyBindings[i];
+            const binder = keyBinding.binder.deref();
+            if (!binder) continue;
+
+            StateSynchronizer._addBinding(newComponent, keyBinding.propKey, binder, keyBinding.binderKey);
+        }
+
+        const children = this.children;
+        const childrenLength = children.length;
+
+        for (let i = 0; i < childrenLength; i++) {
+            const child = children[i];
+            if (child) newComponent.addNode(child.clone());
+        }
+
+        return newComponent;
     }
 
     sync() {
