@@ -21,6 +21,26 @@ npm install @megaofmegalodon/sika
 ## Quick Start
 
 ```ts
+import { Component, createRef } from "@megaofmegalodon/sika";
+
+// Create reference to an integer array
+const listRef = createRef([312, 3213, 4324, 543534, 654645, 7676658, 89789]);
+
+setInterval(() => {
+    // Modifying the reference automatically updates the component
+    const len = Math.floor(Math.random() * 10) + 1;
+    listRef.current = Array.from({ length: len }, () => Math.floor(Math.random() * 100));
+}, 1e3);
+
+const text = Component.create("div") // Create a "text" component
+    .refBind(listRef) // Bind the component to listen to "listRef" changes
+    .onRender((self) => {
+        self.removeAllChildren(); // Schedule current children to be removed
+        self.setTextContent(`items: ${listRef.current.join(" ")}`); // Set textContext to new text
+    });
+
+Component.load(text); // append text into body
+Component.load(text.clone()); // append a new text into body
 ```
 
 ---
