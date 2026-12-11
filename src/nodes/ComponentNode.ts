@@ -1,4 +1,5 @@
 import { ComponentTagType } from "../core/Component.ts";
+import { Reference } from "../core/createRef.ts";
 import { PropBindings, StateSynchronizer } from "../core/StateSynchronizer.ts";
 
 interface ComponentNodeOptions {
@@ -163,6 +164,10 @@ export class ComponentNode<TProps extends Record<string, unknown> = Record<strin
         }
 
         return this;
+    }
+
+    refBind<T>(ref: Reference<T>) {
+        ref.listen(() => this.render());
     }
 
     sync() {
