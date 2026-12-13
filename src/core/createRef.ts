@@ -4,7 +4,7 @@ export interface Reference<T> {
     current: T,
     _listeners: (ReferenceListenerCallback | null)[];
 
-    listen(cb: ReferenceListenerCallback): void;
+    _listen(cb: ReferenceListenerCallback): void;
     unlistenAll(): void;
 }
 
@@ -36,7 +36,7 @@ export function createRef<T>(initialValue: T): Reference<T> {
             _listeners.length = 0;
         },
 
-        listen(cb) {
+        _listen(cb) {
             _listeners.push(cb);
         }
     };
