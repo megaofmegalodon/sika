@@ -22,6 +22,7 @@ export class ComponentNode<TProps extends Record<string, unknown> = Record<strin
     private renderCallback: NodeRenderCallback<TProps> | undefined;
     private lastRendered = 0;
     private refBindings: WeakRef<Reference<any>>[] = [];
+    private refBindingsSet: WeakSet<Reference<any>> = new WeakSet();
     private listeners: Record<string, Set<EventListenerOrEventListenerObject>> = {};
     _clearBeforeIndex = 0;
 
@@ -185,8 +186,11 @@ export class ComponentNode<TProps extends Record<string, unknown> = Record<strin
     }
 
     refBind<T>(ref: Reference<T>) {
+        if (this.refBindingsSet.has(ref)) return this;
+
+        this.refBindingsSet.add(ref);
         this.refBindings.push(new WeakRef(ref));
-        ref.listen(() => this.render());
+        ref._listen(() => this.render());
         return this;
     }
 
