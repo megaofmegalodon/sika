@@ -1,6 +1,6 @@
 {
     "name": "@megaofmegalodon/sika",
-    "version": "1.0.0",
+    "version": "0.1.0",
     "description": "Lightweight, deterministic, method-chained UI component library.",
     "homepage": "https://github.com/megaofmegalodon/sika#readme",
     "bugs": {
