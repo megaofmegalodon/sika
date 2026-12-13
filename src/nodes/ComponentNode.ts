@@ -157,6 +157,14 @@ export class ComponentNode<TProps extends Record<string, unknown> = Record<strin
         this._clearBeforeIndex = 0;
     }
 
+    _propsModified = false;
+
+    setProp<T extends keyof TProps>(key: T, value: TProps[T]) {
+        this.props[key] = value;
+        this._propsModified = true;
+        return this;
+    }
+
     onRender(cb: NodeRenderCallback<TProps>) {
         this.renderCallback = cb;
         return this;
@@ -250,7 +258,7 @@ export class ComponentNode<TProps extends Record<string, unknown> = Record<strin
         const invalidBindings = this._invalidBindings;
         invalidBindings.length = 0;
 
-        let stateChanged = this._clearBeforeIndex > 0;
+        let stateChanged = this._clearBeforeIndex > 0 || this._propsModified;
 
         for (let i = 0; i < keyBindingsLength; i++) {
             const binding = keyBindings[i];
