@@ -67,8 +67,9 @@ Component.load(text.clone()); // append a new text into body
 | `ComponentNode.refBind(ref)` | Binds a component to a reference. Sika will automatically execute a render pass whenever reference changes. This behavior is unaffected by the `{ sync: "manual" }` option configuration. | Lazy (Layer 3) + Tree Render (Layer 4) |
 | `ComponentNode.sync()` | Pulls updated bounded values, prunes dead-bindings, and executes a render pass if state changed. | Tree Render (Layer 4) |
 | `ComponentNode.render()` | Runs the node's shader callback, executes child removals, and renders children recursively. | Tree Render (Layer 4) |
-| `ComponentNode.setProp(key, value)` | Sets the `prop[key]` of the component to `value`. For changes to update, either `sync()` must be called or you wait for `ComponentNode` to be automatically updated indirectly from `{ sync: "automatic" }`. | Lazy (Layer 3) |
+| `ComponentNode.setProp(key, value)` | Sets the `prop[key]` of the component to `value`. For changes to update, either `sync()` must be called or wait for unrelated binding update to trigger a render pass from `StateSynchronizer`. | Lazy (Layer 3) |
 | `ComponentNode.clone()` | Creates a new instance of `ComponentNode` that is a deep copy of the component, including its initial props, bindings, and child nodes. | Direct (Layer 1) |
+> `StateSynchronizer` only synchronizes component key bindings.
 
 ---
 ## Execution Layers
