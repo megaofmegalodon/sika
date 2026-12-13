@@ -188,9 +188,25 @@ export class ComponentNode<TProps extends Record<string, unknown> = Record<strin
     refBind<T>(ref: Reference<T>) {
         if (this.refBindingsSet.has(ref)) return this;
 
+        const bindingIndex = this.refBindings.length;
         this.refBindingsSet.add(ref);
         this.refBindings.push(new WeakRef(ref));
-        ref._listen(() => this.render());
+
+        ref._listen({
+            ping: () => this.render(),
+
+            unlisten: () => {
+                const elem = this.refBindings[bindingIndex];
+                const last = this.refBindings.pop();
+
+                if (elem && last && last !== elem) {
+                    this.refBindings[bindingIndex] = last;
+                }
+
+                this.refBindingsSet.delete(ref);
+            }
+        });
+
         return this;
     }
 

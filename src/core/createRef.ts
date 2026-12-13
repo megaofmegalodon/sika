@@ -1,15 +1,18 @@
-type ReferenceListenerCallback = () => void;
+type ReferenceListener = {
+    ping(): void;
+    unlisten(): void;
+};
 
 export interface Reference<T> {
     current: T,
-    _listeners: (ReferenceListenerCallback | null)[];
+    _listeners: (ReferenceListener | null)[];
 
-    _listen(cb: ReferenceListenerCallback): void;
+    _listen(cb: ReferenceListener): void;
     unlistenAll(): void;
 }
 
 export function createRef<T>(initialValue: T): Reference<T> {
-    const _listeners: (ReferenceListenerCallback | null)[] = [];
+    const _listeners: (ReferenceListener | null)[] = [];
     let _currentValue = initialValue;
 
     return {
@@ -26,13 +29,18 @@ export function createRef<T>(initialValue: T): Reference<T> {
             const listenersLength = _listeners.length;
             for (let i = 0; i < listenersLength; i++) {
                 const cb = _listeners[i];
-                if (cb) cb();
+                if (cb) cb.ping();
             }
         },
 
         unlistenAll() {
             const listenersLength = _listeners.length;
-            for (let i = 0; i < listenersLength; i++) _listeners[i] = null;
+            for (let i = 0; i < listenersLength; i++) {
+                const cb = _listeners[i];
+                if (cb) cb.unlisten();
+                _listeners[i] = null;
+            }
+
             _listeners.length = 0;
         },
 
